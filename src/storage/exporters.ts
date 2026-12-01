@@ -2,6 +2,7 @@ import type { Block, DocumentModel } from '../model/types';
 import { createBlock } from '../model/documentStore';
 import { escapeHtml, generateId } from '../model/sanitize';
 import { renderLatexEquationHtml } from '../editor/mathRenderer';
+import { renderMermaidSvg } from '../editor/mermaidRenderer';
 
 function sanitizeFilename(title: string, ext: string): string {
   const clean = (title || 'velowrite-document')
@@ -81,6 +82,7 @@ function inlineMarkdownToHtml(line: string): string {
   out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   out = out.replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, '<em>$1</em>');
   out = out.replace(/==([^=]+)==/g, '<mark>$1</mark>');
+  out = out.replace(/\[\^([A-Za-z0-9_-]+)\]/g, '<sup class="vw-footnote-ref" data-footnote="$1">[$1]</sup>');
   out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
   return out;
 }
@@ -103,7 +105,11 @@ export function markdownToDocument(raw: string, filenameTitle = 'Imported Markdo
         codeLines = [];
       } else {
         inCode = false;
-        blocks.push(createBlock('code-block', codeLines.join('\n'), undefined, { codeLang }));
+        if (codeLang.toLowerCase() === 'mermaid') {
+          blocks.push(createBlock('mermaid', codeLines.join('\n')));
+        } else {
+          blocks.push(createBlock('code-block', codeLines.join('\n'), undefined, { codeLang }));
+        }
       }
       continue;
     }
@@ -322,6 +328,9 @@ export function documentToMarkdown(doc: DocumentModel): string {
         break;
       case 'math':
         lines.push('$$', b.text, '$$', '');
+        break;
+      case 'mermaid':
+        lines.push('```mermaid', b.text, '```', '');
         break;
       case 'code-block':
         lines.push(`\`\`\`${b.codeLang ?? ''}`, b.text, '```', '');
@@ -799,6 +808,13 @@ function renderBlocksBodyHtml(doc: DocumentModel, xhtmlStrict = false): string {
           xhtmlStrict
             ? `<p class="math">${escapeXml(b.text)}</p>`
             : `<div class="math">${renderLatexEquationHtml(b.text)}</div>`
+        );
+        break;
+      case 'mermaid':
+        out.push(
+          xhtmlStrict
+            ? `<pre><code>${escapeXml(b.text)}</code></pre>`
+            : `<div class="mermaid">${renderMermaidSvg(b.text)}</div>`
         );
         break;
       case 'code-block':

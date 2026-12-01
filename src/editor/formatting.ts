@@ -172,6 +172,9 @@ export function detectMarkdownBlockTrigger(
   if (currentType !== 'paragraph') return null;
 
   const normalized = plainText.replace(/\u00a0/g, ' ');
+  if (normalized === '```mermaid' || normalized === '```mermaid ') {
+    return { newType: 'mermaid', remainderText: 'flowchart LR\n  A[Draft] --> B[Publish]' };
+  }
   if (normalized === '```' || normalized === '``` ') {
     return { newType: 'code-block', remainderText: '' };
   }
@@ -192,8 +195,8 @@ export function detectMarkdownBlockTrigger(
 }
 
 /**
- * Converts trailing inline markdown patterns like **bold**, *italic*, or `code`
- * when the user types a closing delimiter.
+ * Converts trailing inline markdown patterns like **bold**, *italic*, `code`,
+ * ==highlight==, or [^1] footnotes when the user types a closing delimiter.
  */
 export function tryInlineMarkdownConversion(root: HTMLElement): boolean {
   const sel = window.getSelection();
@@ -211,11 +214,12 @@ export function tryInlineMarkdownConversion(root: HTMLElement): boolean {
   const caretPos = range.startOffset;
   const beforeCaret = text.slice(0, caretPos);
 
-  const rules: Array<{ re: RegExp; tag: string }> = [
+  const rules: Array<{ re: RegExp; tag: string; className?: string }> = [
     { re: /\*\*([^*\n]+)\*\*$/, tag: 'strong' },
     { re: /(?<!\*)\*([^*\n]+)\*$/, tag: 'em' },
     { re: /`([^`\n]+)`$/, tag: 'code' },
     { re: /==([^=\n]+)==$/, tag: 'mark' },
+    { re: /\[\^([A-Za-z0-9_-]+)\]$/, tag: 'sup', className: 'vw-footnote-ref' },
   ];
 
   for (const rule of rules) {
@@ -231,7 +235,13 @@ export function tryInlineMarkdownConversion(root: HTMLElement): boolean {
     if (!parent) return false;
 
     const formattedEl = document.createElement(rule.tag);
-    formattedEl.textContent = innerText;
+    if (rule.className) {
+      formattedEl.className = rule.className;
+      formattedEl.dataset.footnote = innerText;
+      formattedEl.textContent = `[${innerText}]`;
+    } else {
+      formattedEl.textContent = innerText;
+    }
 
     const trailingSpace = document.createTextNode(afterCaret || '\u200B');
 

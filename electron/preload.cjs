@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('velowriteDesktop', {
   chooseSyncFolder: () => ipcRenderer.invoke('velowrite:choose-sync-folder'),
   syncWriteDoc: (payload) => ipcRenderer.invoke('velowrite:sync-write-doc', payload),
   syncReadAll: (payload) => ipcRenderer.invoke('velowrite:sync-read-all', payload),
+  exportDiagnostics: () => ipcRenderer.invoke('velowrite:export-diagnostics'),
   onUpdateStatus: (callback) => {
     const handler = (_event, payload) => callback(payload);
     ipcRenderer.on('velowrite:update-status', handler);

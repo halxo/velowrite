@@ -117,6 +117,14 @@ const SLASH_ITEMS: SlashCommandItem[] = [
     keywords: ['math', 'latex', 'equation', 'formula', 'katex'],
   },
   {
+    type: 'mermaid',
+    label: 'Mermaid Diagram',
+    description: 'Offline flowchart or sequence diagram',
+    shortcut: '```mermaid',
+    icon: `<span class="vw-slash-glyph">◇</span>`,
+    keywords: ['mermaid', 'diagram', 'flowchart', 'sequence', 'chart'],
+  },
+  {
     type: 'code-block',
     label: 'Code Block',
     description: 'Syntax-highlighted monospace snippet',

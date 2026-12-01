@@ -166,4 +166,22 @@ describe('Markdown, JSON, HTML, DOCX, and EPUB Exporters', () => {
     expect(html).toContain('≤');
     expect(html).toContain('∞');
   });
+
+  it('renders Mermaid flowcharts and sequence diagrams offline and round-trips footnotes', async () => {
+    const { renderMermaidSvg } = await import('../src/editor/mermaidRenderer');
+    const flowSvg = renderMermaidSvg('flowchart LR\n  A[Editor] -->|0.4ms| B[IndexedDB]');
+    expect(flowSvg).toContain('<svg');
+    expect(flowSvg).toContain('Editor');
+    expect(flowSvg).toContain('IndexedDB');
+    expect(flowSvg).toContain('0.4ms');
+
+    const seqSvg = renderMermaidSvg('sequenceDiagram\n  App->>GitHub: Check latest.yml');
+    expect(seqSvg).toContain('<svg');
+    expect(seqSvg).toContain('Check latest.yml');
+
+    const mdDoc = markdownToDocument('Claim with citation[^1].\n\n```mermaid\nflowchart TD\n  A --> B\n```');
+    expect(mdDoc.blocks.some((b) => b.type === 'mermaid')).toBe(true);
+    expect(mdDoc.blocks[0].html).toContain('vw-footnote-ref');
+    expect(documentToMarkdown(mdDoc)).toContain('```mermaid');
+  });
 });

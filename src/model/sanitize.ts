@@ -9,6 +9,7 @@ const ALLOWED_TAGS = new Set([
   'CODE',
   'MARK',
   'A',
+  'SUP',
   'BR',
 ]);
 

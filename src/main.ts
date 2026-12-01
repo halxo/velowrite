@@ -499,6 +499,27 @@ class VeloWriteApp {
     window.print();
   }
 
+  private async exportDiagnosticReport(): Promise<void> {
+    if (window.velowriteDesktop) {
+      await window.velowriteDesktop.exportDiagnostics();
+      return;
+    }
+    const report = [
+      '=== VeloWrite Web Diagnostic Report ===',
+      'Privacy notice: Contains zero document content.',
+      `Timestamp: ${new Date().toISOString()}`,
+      `UserAgent: ${navigator.userAgent}`,
+      `Viewport: ${window.innerWidth}x${window.innerHeight}`,
+    ].join('\n');
+    const blob = new Blob([report], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'velowrite-diagnostics.txt';
+    a.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   private async openSnapshotModal(): Promise<void> {
     const doc = this.store.getDocument();
     const list = await this.storage.listSnapshots(doc.id);
@@ -875,6 +896,15 @@ class VeloWriteApp {
         icon: ICONS.bolt,
         keywords: ['100', 'page', 'stress', 'benchmark', 'performance', 'fps'],
         run: () => void this.loadBenchmarkDocument(),
+      },
+      {
+        id: 'export-diagnostics',
+        section: 'Actions',
+        label: 'Export Diagnostic Report (Privacy-Safe)',
+        subtitle: 'Save OS, app version, and recent log tail for bug reports (zero document data)',
+        icon: ICONS.callout,
+        keywords: ['diagnostics', 'log', 'bug', 'report', 'support', 'crash'],
+        run: () => void this.exportDiagnosticReport(),
       },
       ...(window.velowriteDesktop
         ? [

@@ -479,6 +479,45 @@ function registerIpcHandlers() {
       return [];
     }
   });
+
+  /* ==================== PRIVACY-SAFE DIAGNOSTIC EXPORT ==================== */
+
+  ipcMain.handle('velowrite:export-diagnostics', async () => {
+    if (!mainWindow) return { canceled: true };
+    const os = require('os');
+    const logPath = path.join(app.getPath('userData'), 'velowrite.log');
+    let logTail = '(no log entries recorded)';
+    try {
+      const rawLog = await fs.readFile(logPath, 'utf8');
+      logTail = rawLog.split('\n').slice(-200).join('\n') || logTail;
+    } catch {
+      // No log file yet
+    }
+
+    const report = [
+      '=== VeloWrite Diagnostic Report ===',
+      'Privacy notice: Contains zero document content or personal files.',
+      `Timestamp: ${new Date().toISOString()}`,
+      `App Version: ${app.getVersion()} (packaged: ${app.isPackaged})`,
+      `OS: ${os.platform()} ${os.release()} (${os.arch()})`,
+      `Electron: ${process.versions.electron}`,
+      `Chrome: ${process.versions.chrome}`,
+      `Node: ${process.versions.node}`,
+      '',
+      '--- Recent Application Log (last 200 lines) ---',
+      logTail,
+      '',
+    ].join('\n');
+
+    const res = await dialog.showSaveDialog(mainWindow, {
+      title: 'Export VeloWrite Diagnostic Report',
+      defaultPath: `velowrite-diagnostics-v${app.getVersion()}.txt`,
+      filters: [{ name: 'Text Report', extensions: ['txt'] }],
+    });
+    if (res.canceled || !res.filePath) return { canceled: true };
+    await fs.writeFile(res.filePath, report, 'utf8');
+    return { canceled: false, filePath: res.filePath };
+  });
 }
 
 /* ==================== APP BOOTSTRAP ==================== */

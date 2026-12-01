@@ -1,9 +1,9 @@
 {
   "name": "velowrite",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Ultra-fast, local-first document editor engineered for sub-16ms input latency and 100-page virtualized rendering.",
-  "homepage": "https://github.com/halxo/velowrite",
+  "homepage": "https://halxo.github.io/velowrite/",
   "author": {
     "name": "halxo",
     "email": "halxo@users.noreply.github.com"
@@ -16,7 +16,8 @@
   },
   "scripts": {
     "dev": "vite",
-    "test": "vitest run",
+    "test": "vitest run tests",
+    "test:e2e": "playwright test",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "electron:start": "electron .",
@@ -61,6 +62,10 @@
     },
     "mac": {
       "category": "public.app-category.productivity",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
       "target": [
         "dmg",
         "zip"
@@ -98,6 +103,7 @@
     "electron-updater": "^6.6.2"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "electron": "^45.5.0",
     "electron-builder": "^26.18.0",
     "jsdom": "^27.0.0",

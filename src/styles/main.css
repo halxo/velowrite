@@ -2400,3 +2400,104 @@ html[data-theme='dark'] ::highlight(vw-code-number) {
     grid-template-columns: 1fr;
   }
 }
+
+/* ============================ MERMAID DIAGRAMS & FOOTNOTES ============================ */
+
+.vw-mermaid-box {
+  margin: 10px 0;
+  padding: 14px 16px;
+  border-radius: var(--vw-radius-sm);
+  background: var(--vw-bg-subtle);
+  border: 1px solid var(--vw-border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vw-mermaid-preview {
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+  cursor: pointer;
+}
+
+.vw-mermaid-empty {
+  font-family: var(--vw-font-ui);
+  font-size: 12.5px;
+  color: var(--vw-ink-muted);
+  padding: 12px 0;
+}
+
+.vw-mermaid-svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.vw-m-node {
+  fill: var(--vw-bg-elevated);
+  stroke: var(--vw-border-strong);
+  stroke-width: 1.5;
+}
+
+.vw-m-node-label {
+  fill: var(--vw-ink-primary);
+  font-family: var(--vw-font-ui);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.vw-m-edge {
+  stroke: var(--vw-ink-secondary);
+  stroke-width: 1.5;
+}
+
+.vw-m-arrow-head {
+  fill: var(--vw-ink-secondary);
+}
+
+.vw-m-edge-label {
+  fill: var(--vw-ink-muted);
+  font-family: var(--vw-font-ui);
+  font-size: 11px;
+}
+
+.vw-m-lifeline {
+  stroke: var(--vw-border-strong);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 4;
+}
+
+.vw-mermaid-input {
+  display: none;
+  width: 100%;
+  resize: vertical;
+  padding: 8px 10px;
+  border: 1px solid var(--vw-border-strong);
+  border-radius: 5px;
+  background: var(--vw-bg-elevated);
+  color: var(--vw-ink-primary);
+  font-family: var(--vw-font-mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  outline: none;
+}
+
+.vw-mermaid-box.is-editing .vw-mermaid-input {
+  display: block;
+}
+
+.vw-mermaid-input:focus {
+  border-color: var(--vw-accent);
+}
+
+.vw-footnote-ref {
+  font-family: var(--vw-font-ui);
+  font-size: 0.72em;
+  font-weight: 600;
+  color: var(--vw-accent);
+  background: var(--vw-accent-soft);
+  padding: 0 4px;
+  border-radius: 4px;
+  margin-left: 1px;
+  cursor: pointer;
+}

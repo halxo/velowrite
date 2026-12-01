@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VeloWrite — Ultra-Fast Local-First Document Editor</title>
+    <meta
+      name="description"
+      content="Sub-16ms input latency, 100-page virtualized rendering, IndexedDB offline storage, and native desktop installers for Windows, macOS, and Linux."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: hsl(40, 16%, 96%);
+        --paper: #ffffff;
+        --ink: hsl(30, 8%, 12%);
+        --muted: hsl(30, 6%, 44%);
+        --border: hsl(36, 12%, 86%);
+        --accent: hsl(212, 72%, 44%);
+        --accent-hover: hsl(212, 72%, 38%);
+        --subtle: hsl(38, 12%, 92%);
+        --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-serif: 'Newsreader', Georgia, serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: hsl(30, 5%, 9%);
+          --paper: hsl(30, 4%, 12.5%);
+          --ink: hsl(38, 16%, 91%);
+          --muted: hsl(34, 8%, 62%);
+          --border: hsl(30, 4%, 21%);
+          --accent: hsl(36, 78%, 58%);
+          --accent-hover: hsl(36, 78%, 50%);
+          --subtle: hsl(30, 4%, 16%);
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-ui);
+        -webkit-font-smoothing: antialiased;
+        line-height: 1.6;
+      }
+
+      .wrap {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 24px 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        font-size: 16px;
+        letter-spacing: -0.02em;
+        text-decoration: none;
+        color: inherit;
+      }
+
+      .brand-mark {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        background: #1c1c1a;
+        color: #f8f7f3;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-serif);
+        font-weight: 600;
+        font-size: 16px;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        font-size: 13.5px;
+      }
+
+      .nav-links a {
+        color: var(--muted);
+        text-decoration: none;
+        font-weight: 500;
+      }
+
+      .nav-links a:hover {
+        color: var(--ink);
+      }
+
+      .hero {
+        padding: 76px 0 56px;
+        text-align: center;
+      }
+
+      h1 {
+        font-family: var(--font-serif);
+        font-size: clamp(2.4rem, 5vw, 3.6rem);
+        font-weight: 500;
+        line-height: 1.12;
+        letter-spacing: -0.03em;
+        margin: 0 auto 20px;
+        max-width: 720px;
+      }
+
+      .lead {
+        font-size: 18px;
+        color: var(--muted);
+        max-width: 600px;
+        margin: 0 auto 36px;
+      }
+
+      .cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 13px 24px;
+        border-radius: 9px;
+        background: var(--accent);
+        color: #ffffff;
+        font-size: 15px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background 140ms ease, transform 140ms ease;
+      }
+
+      .btn-primary:hover {
+        background: var(--accent-hover);
+        transform: translateY(-1px);
+      }
+
+      .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 13px 22px;
+        border-radius: 9px;
+        background: var(--paper);
+        border: 1px solid var(--border);
+        color: var(--ink);
+        font-size: 15px;
+        font-weight: 500;
+        text-decoration: none;
+        transition: border-color 140ms ease, background 140ms ease;
+      }
+
+      .btn-secondary:hover {
+        background: var(--subtle);
+      }
+
+      .release-meta {
+        font-size: 12.5px;
+        color: var(--muted);
+        font-family: var(--font-mono);
+      }
+
+      .platforms {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin: 44px 0 64px;
+      }
+
+      .card {
+        background: var(--paper);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .card h2 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .card p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--muted);
+        flex: 1;
+      }
+
+      .card a.dl {
+        display: inline-block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      .card a.dl:hover {
+        text-decoration: underline;
+      }
+
+      .features {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px 36px;
+        padding: 48px 0 64px;
+        border-top: 1px solid var(--border);
+      }
+
+      .feat h3 {
+        margin: 0 0 6px;
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .feat p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      footer {
+        padding: 28px 0 48px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      footer a {
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      footer a:hover {
+        color: var(--ink);
+      }
+
+      @media (max-width: 760px) {
+        .platforms,
+        .features {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <a class="brand" href="./">
+          <span class="brand-mark">V</span>
+          <span>VeloWrite</span>
+        </a>
+        <nav class="nav-links">
+          <a href="./app/">Web App</a>
+          <a href="https://github.com/halxo/velowrite/releases/latest">Releases</a>
+          <a href="https://github.com/halxo/velowrite">GitHub</a>
+        </nav>
+      </header>
+
+      <main>
+        <section class="hero">
+          <h1>Write at the speed of thought. Even on page 100.</h1>
+          <p class="lead">
+            An ultra-fast, local-first document editor engineered for sub-16ms input latency,
+            60–120fps virtualized scrolling, and automatic GitHub updates.
+          </p>
+          <div class="cta-row">
+            <a id="primary-dl" class="btn-primary" href="https://github.com/halxo/velowrite/releases/latest">
+              Download VeloWrite
+            </a>
+            <a class="btn-secondary" href="./app/">Try in Browser →</a>
+          </div>
+          <div id="release-meta" class="release-meta">Fetching latest release…</div>
+        </section>
+
+        <section class="platforms" aria-label="Desktop installers">
+          <div class="card">
+            <h2>Windows (x64)</h2>
+            <p>Native NSIS installer with shortcuts, .md/.velowrite file associations, and automatic updates.</p>
+            <a id="dl-win" class="dl" href="https://github.com/halxo/velowrite/releases/latest">Download .exe →</a>
+          </div>
+          <div class="card">
+            <h2>macOS (Universal)</h2>
+            <p>Universal Apple Silicon &amp; Intel .dmg with native menu bar and automatic updates.</p>
+            <a id="dl-mac" class="dl" href="https://github.com/halxo/velowrite/releases/latest">Download .dmg →</a>
+          </div>
+          <div class="card">
+            <h2>Linux (x64)</h2>
+            <p>Portable AppImage and Ubuntu/Debian .deb package with full offline IndexedDB storage.</p>
+            <div>
+              <a id="dl-appimage" class="dl" href="https://github.com/halxo/velowrite/releases/latest">AppImage →</a>
+              &nbsp;&nbsp;
+              <a id="dl-deb" class="dl" href="https://github.com/halxo/velowrite/releases/latest">.deb →</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="features" aria-label="Capabilities">
+          <div class="feat">
+            <h3>Sub-16ms Virtualized Canvas</h3>
+            <p>Prefix-sum height caching and O(log N) viewport slicing keep under 55 DOM nodes mounted on 50,000-word manuscripts.</p>
+          </div>
+          <div class="feat">
+            <h3>Local-First &amp; Folder Sync</h3>
+            <p>Zero-latency IndexedDB autosave during idle frames, native Ctrl+O/S disk files, and optional atomic sync to iCloud, OneDrive, or Dropbox.</p>
+          </div>
+          <div class="feat">
+            <h3>Rich Technical &amp; Editorial Blocks</h3>
+            <p>Markdown shortcuts, slash commands, checklists, tables, callouts, toggles, local images, LaTeX math, Mermaid diagrams, and syntax-highlighted code.</p>
+          </div>
+          <div class="feat">
+            <h3>Export Anywhere</h3>
+            <p>Clean zero-dependency exports to PDF, Word (.docx), eBook (.epub), Markdown (.md), Standalone HTML, and lossless JSON.</p>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <span>VeloWrite · Local-first desktop &amp; web editor</span>
+        <span>
+          <a href="https://github.com/halxo/velowrite">Source on GitHub</a> ·
+          <a href="https://github.com/halxo/velowrite/releases">All Releases</a>
+        </span>
+      </footer>
+    </div>
+
+    <script>
+      (async function hydrateReleaseLinks() {
+        const ua = navigator.userAgent.toLowerCase();
+        const os = ua.includes('win') ? 'win' : ua.includes('mac') ? 'mac' : 'linux';
+        const primaryBtn = document.getElementById('primary-dl');
+        const metaEl = document.getElementById('release-meta');
+
+        try {
+          const res = await fetch('https://api.github.com/repos/halxo/velowrite/releases/latest');
+          if (!res.ok) throw new Error('Release API unavailable');
+          const rel = await res.json();
+          const version = rel.tag_name || 'latest';
+          const assets = Array.isArray(rel.assets) ? rel.assets : [];
+
+          const findAsset = (suffix) =>
+            assets.find((a) => a.name && a.name.toLowerCase().endsWith(suffix));
+
+          const win = findAsset('.exe');
+          const mac = findAsset('.dmg');
+          const appImage = findAsset('.appimage');
+          const deb = findAsset('.deb');
+
+          if (win) document.getElementById('dl-win').href = win.browser_download_url;
+          if (mac) document.getElementById('dl-mac').href = mac.browser_download_url;
+          if (appImage) document.getElementById('dl-appimage').href = appImage.browser_download_url;
+          if (deb) document.getElementById('dl-deb').href = deb.browser_download_url;
+
+          if (os === 'win' && win) {
+            primaryBtn.textContent = `Download for Windows (${version})`;
+            primaryBtn.href = win.browser_download_url;
+          } else if (os === 'mac' && mac) {
+            primaryBtn.textContent = `Download for macOS (${version})`;
+            primaryBtn.href = mac.browser_download_url;
+          } else if (appImage) {
+            primaryBtn.textContent = `Download for Linux (${version})`;
+            primaryBtn.href = appImage.browser_download_url;
+          }
+
+          metaEl.textContent = `Latest release ${version} · Built-in GitHub auto-updater included`;
+        } catch {
+          metaEl.textContent = 'Windows, macOS & Linux installers available on GitHub Releases';
+        }
+      })();
+    </script>
+  </body>
+</html>

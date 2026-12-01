@@ -72,7 +72,10 @@ export function createBlock(
   align?: TextAlign,
   extra?: Partial<Block>
 ): Block {
-  const text = type === 'code-block' || type === 'math' ? html : extractPlainText(html);
+  const text =
+    type === 'code-block' || type === 'math' || type === 'mermaid'
+      ? html
+      : extractPlainText(html);
   const tableData =
     extra?.tableData ??
     (type === 'table'

@@ -19,6 +19,7 @@ import {
 } from './selectionUtils';
 import { CodeSyntaxHighlighter, SUPPORTED_CODE_LANGUAGES } from './syntaxHighlight';
 import { renderLatexEquationHtml } from './mathRenderer';
+import { renderMermaidSvg } from './mermaidRenderer';
 
 export interface SlashTriggerState {
   open: boolean;
@@ -60,6 +61,8 @@ function estimateBlockHeight(block: Block): number {
       return 32;
     case 'math':
       return 76;
+    case 'mermaid':
+      return 180;
     case 'image':
       return 280;
     case 'table':
@@ -773,6 +776,11 @@ export class VirtualDocumentRenderer {
       return;
     }
 
+    if (block.type === 'mermaid') {
+      this.renderMermaidBlock(wrapper, block);
+      return;
+    }
+
     if (block.type === 'bullet-list') {
       const marker = document.createElement('span');
       marker.className = 'vw-list-marker vw-list-marker--bullet';
@@ -954,6 +962,66 @@ export class VirtualDocumentRenderer {
 
     box.appendChild(preview);
     box.appendChild(input);
+    wrapper.appendChild(box);
+  }
+
+  private renderMermaidBlock(wrapper: HTMLElement, block: Block): void {
+    const box = document.createElement('div');
+    box.className = 'vw-mermaid-box';
+    box.contentEditable = 'false';
+
+    const preview = document.createElement('div');
+    preview.className = 'vw-mermaid-preview';
+    preview.innerHTML = renderMermaidSvg(block.text);
+
+    const textarea = document.createElement('textarea');
+    textarea.className = 'vw-mermaid-input';
+    textarea.rows = Math.max(3, (block.text || '').split('\n').length);
+    textarea.placeholder = 'flowchart LR\n  A[Draft] --> B[Publish]';
+    textarea.value = block.text;
+    textarea.spellcheck = false;
+
+    preview.addEventListener('click', () => {
+      box.classList.add('is-editing');
+      textarea.focus();
+    });
+
+    textarea.addEventListener('focus', () => {
+      this.activeBlockId = block.id;
+      box.classList.add('is-editing');
+    });
+
+    textarea.addEventListener('blur', () => {
+      if (textarea.value.trim()) {
+        box.classList.remove('is-editing');
+      }
+    });
+
+    textarea.addEventListener('input', () => {
+      textarea.rows = Math.max(3, textarea.value.split('\n').length);
+      preview.innerHTML = renderMermaidSvg(textarea.value);
+      this.store.updateBlockContent(block.id, textarea.value, textarea.value, false);
+    });
+
+    textarea.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault();
+        box.classList.remove('is-editing');
+        const next = this.store.insertBlockAfter(block.id, 'paragraph', '');
+        this.focusBlock(next.id, 0);
+      } else if (e.key === 'Backspace' && textarea.value === '') {
+        e.preventDefault();
+        this.store.setBlockType(block.id, 'paragraph', '');
+        this.focusBlock(block.id, 0);
+      }
+    });
+
+    if (!block.text.trim()) {
+      box.classList.add('is-editing');
+    }
+
+    box.appendChild(preview);
+    box.appendChild(textarea);
     wrapper.appendChild(box);
   }
 

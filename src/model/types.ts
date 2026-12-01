@@ -10,6 +10,7 @@ export type BlockType =
   | 'callout'
   | 'toggle'
   | 'math'
+  | 'mermaid'
   | 'code-block'
   | 'image'
   | 'table'

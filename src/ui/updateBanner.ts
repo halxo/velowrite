@@ -37,6 +37,7 @@ export interface VeloWriteDesktopBridge {
     json: string;
   }) => Promise<boolean>;
   syncReadAll: (payload: { folderPath: string }) => Promise<string[]>;
+  exportDiagnostics: () => Promise<{ canceled: boolean; filePath?: string }>;
   onUpdateStatus: (cb: (event: UpdateStatusEvent) => void) => () => void;
   onExternalFileOpened: (
     cb: (payload: { filePath: string; fileName: string; content: string }) => void
